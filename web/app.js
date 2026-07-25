@@ -250,18 +250,13 @@ function switchView(viewName) {
     dom.viewCalendar.classList.toggle('active', viewName === 'calendar');
     const $weekly = $('#view-weekly');
     if ($weekly) $weekly.classList.toggle('active', viewName === 'weekly');
-    const $about = $('#view-about');
-    if ($about) $about.classList.toggle('active', viewName === 'about');
+    const $settings = $('#view-settings');
+    if ($settings) $settings.classList.toggle('active', viewName === 'settings');
 
-    if (viewName === 'today') {
-        loadToday();
-    } else if (viewName === 'calendar') {
-        loadCalendar();
-    } else if (viewName === 'weekly') {
-        loadWeekly();
-    } else if (viewName === 'about') {
-        loadAbout();
-    }
+    if (viewName === 'today') { loadToday(); }
+    else if (viewName === 'calendar') { loadCalendar(); }
+    else if (viewName === 'weekly') { loadWeekly(); }
+    else if (viewName === 'settings') { loadSettings(); }
     closeDetail();
 }
 
@@ -1478,37 +1473,66 @@ $('#btnCopyLastWeek').addEventListener('click', async () => {
 });
 
 // ============================================================
-// 关于页面
+// 设置页面
 // ============================================================
 
-async function loadAbout() {
-    // 作者信息
+async function loadSettings() {
+    // 加载关于信息
     try {
         const data = await api.get('/api/about');
         const bili = document.getElementById('contactBilibili');
         const dy = document.getElementById('contactDouyin');
-        const auth = document.getElementById('aboutAuthor');
-        if (bili) bili.textContent = data.bilibili || '—';
-        if (dy) dy.textContent = data.douyin || '—';
+        const gh = document.getElementById('contactGithub');
+        const auth = document.getElementById('settingsAuthor');
+        if (bili) { bili.textContent = data.bilibili || '—'; bili.href = data.bilibili_url || '#'; }
+        if (dy) { dy.textContent = data.douyin || '—'; dy.href = data.douyin_url || '#'; }
+        if (gh) { gh.textContent = data.github || '—'; gh.href = data.github_url || '#'; }
         if (auth) auth.textContent = data.author || 'a=w²l';
-    } catch (e) { /* 降级 */ }
+    } catch (e) {}
 
-    // 开机自启状态
+    // 开机自启
     updateStartupUI();
-
-    // 联系作者点击展开
-    const contact = $('#aboutContact');
-    if (contact) {
-        contact.onclick = function() {
-            const body = contact.querySelector('.contact-body');
-            const hdr = contact.querySelector('.contact-header');
-            const isShow = body.style.display !== 'none';
-            body.style.display = isShow ? 'none' : 'block';
-            if (hdr) hdr.textContent = isShow ? '📬 联系作者 ▸' : '📬 联系作者 ▾';
-        };
-    }
+    // 暗色模式
+    updateDarkModeUI();
+    // 统计
+    loadStats();
+    // 备份信息
+    loadBackupInfo();
 }
 
+// 设置侧边栏切换
+document.querySelectorAll('.settings-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.settings-nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+        const sec = document.getElementById('sec-' + btn.dataset.section);
+        if (sec) sec.classList.add('active');
+    });
+});
+
+// 暗色模式
+function updateDarkModeUI() {
+    const btn = $('#btnDarkMode');
+    if (!btn) return;
+    const isDark = document.body.classList.contains('dark');
+    btn.textContent = isDark ? '开启' : '关闭';
+    btn.className = 'startup-toggle-btn ' + (isDark ? 'off' : 'on');
+    if (localStorage.getItem('dark_mode') === 'true' && !isDark) {
+        document.body.classList.add('dark');
+    }
+    if (localStorage.getItem('dark_mode') === 'false' && isDark) {
+        document.body.classList.remove('dark');
+    }
+}
+$('#btnDarkMode').addEventListener('click', () => {
+    const isDark = !document.body.classList.contains('dark');
+    document.body.classList.toggle('dark', isDark);
+    localStorage.setItem('dark_mode', isDark ? 'true' : 'false');
+    updateDarkModeUI();
+});
+
+// 开机自启
 async function updateStartupUI() {
     const btn = $('#btnStartupToggle');
     if (!btn) return;
@@ -1516,23 +1540,59 @@ async function updateStartupUI() {
         const status = await api.get('/api/startup-status');
         btn.textContent = status.enabled ? '已开启' : '已关闭';
         btn.className = 'startup-toggle-btn ' + (status.enabled ? 'on' : 'off');
-    } catch (e) {
-        btn.textContent = '—';
-    }
+    } catch (e) { btn.textContent = '—'; }
 }
-
 $('#btnStartupToggle').addEventListener('click', async () => {
     const btn = $('#btnStartupToggle');
     btn.textContent = '...';
     try {
-        const result = await api.post('/api/startup-toggle');
-        btn.textContent = result.enabled ? '已开启' : '已关闭';
-        btn.className = 'startup-toggle-btn ' + (result.enabled ? 'on' : 'off');
-        showToast(result.message, result.enabled ? 'success' : 'info');
-    } catch (e) {
-        updateStartupUI();
-    }
+        const r = await api.post('/api/startup-toggle');
+        btn.textContent = r.enabled ? '已开启' : '已关闭';
+        btn.className = 'startup-toggle-btn ' + (r.enabled ? 'on' : 'off');
+        showToast(r.message, r.enabled ? 'success' : 'info');
+    } catch (e) { updateStartupUI(); }
 });
+
+// 统计
+async function loadStats() {
+    try {
+        const s = await api.get('/api/stats');
+        document.getElementById('statTemplates').textContent = s.templates || 0;
+        document.getElementById('statToday').textContent = s.tasks_today || 0;
+        document.getElementById('statSpecials').textContent = s.specials_total || 0;
+        document.getElementById('statNotes').textContent = s.journal_count || 0;
+    } catch (e) {}
+}
+
+// 备份信息
+function loadBackupInfo() { document.getElementById('backupInfo').textContent = '每天首次启动时自动备份（保留7天）'; }
+
+// 数据操作按钮
+$('#btnSettingsExport').addEventListener('click', exportData);
+$('#btnSettingsImport').addEventListener('click', importData);
+$('#btnExportCSV').addEventListener('click', async () => {
+    window.open('/api/export-csv', '_blank');
+    showToast('CSV 已下载', 'success');
+});
+$('#btnRepair').addEventListener('click', async () => {
+    if (!confirm('修复数据将清理无效引用和空周计划，确定继续？')) return;
+    const r = await api.get('/api/repair');
+    showToast(`修复完成：清理了 ${r.fixed} 项`, 'success');
+    loadStats();
+});
+
+// 快捷键
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.key === 'X') { e.preventDefault(); /* 窗口显隐由托盘控制 */ }
+    if (e.ctrlKey && e.key === 'n') { e.preventDefault(); openAddForm(); }
+    if (e.ctrlKey && e.key === '1') { e.preventDefault(); switchView('today'); }
+    if (e.ctrlKey && e.key === '2') { e.preventDefault(); switchView('calendar'); }
+    if (e.ctrlKey && e.key === '3') { e.preventDefault(); switchView('weekly'); }
+    if (e.ctrlKey && e.key === '4') { e.preventDefault(); switchView('settings'); }
+});
+
+// 恢复暗色模式偏好
+if (localStorage.getItem('dark_mode') === 'true') document.body.classList.add('dark');
 
 // ============================================================
 // 初始化：先检测后端是否可用
@@ -1593,7 +1653,7 @@ $('#startupRetry').addEventListener('click', async () => {
 // ============================================================
 
 let onboardingStep = 1;
-const MAX_ONBOARDING_STEPS = 4;
+const MAX_ONBOARDING_STEPS = 6;
 
 function showOnboardingStep(step) {
     document.querySelectorAll('.onboarding-step').forEach(s => s.classList.remove('active'));

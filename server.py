@@ -67,7 +67,27 @@ def load_data():
         if key not in data:
             data[key] = [] if key == "schedule_templates" else {}
     save_data(data)
+    # 自动备份（每天首次启动时）
+    _auto_backup()
     return data
+
+def _auto_backup():
+    """每天首次启动时备份 data.json，保留最近 7 份"""
+    try:
+        backup_dir = os.path.join(get_user_data_dir(), "backup")
+        os.makedirs(backup_dir, exist_ok=True)
+        today_str = date.today().isoformat()
+        backup_file = os.path.join(backup_dir, f"data_{today_str}.json")
+        if not os.path.exists(backup_file):
+            import shutil
+            shutil.copy(DATA_FILE, backup_file)
+            # 清理旧备份，只保留 7 份
+            all_backups = sorted([f for f in os.listdir(backup_dir) if f.startswith("data_") and f.endswith(".json")])
+            while len(all_backups) > 7:
+                old = all_backups.pop(0)
+                os.remove(os.path.join(backup_dir, old))
+    except Exception:
+        pass  # 备份静默失败
 
 
 def save_data(data):
@@ -348,6 +368,77 @@ class APIHandler(BaseHTTPRequestHandler):
             holidays = load_holidays()
             return json_response(self, holidays)
 
+        # --- /api/stats --- 统计信息 ---
+        elif path == "/api/stats":
+            today_str = today.isoformat()
+            tpls = data.get("schedule_templates", [])
+            plans = data.get("weekly_plans", {})
+            cal = today.isocalendar()
+            week_key = f"{cal[0]}-W{str(cal[1]).zfill(2)}"
+            wd = str(today.weekday())
+            today_ids = plans.get(week_key, {}).get("days", {}).get(wd, [])
+            specials_today = [s for s in data["special"] if s["date"] == today_str]
+            total_today = len(today_ids) + len(specials_today)
+            # 本周完成天数
+            week_plan = plans.get(week_key, {}).get("days", {})
+            week_specials_count = sum(1 for s in data["special"]
+                if s.get("date","").startswith(f"{cal[0]}-") and s.get("completed"))
+            stats = {
+                "templates": len(tpls),
+                "tasks_today": total_today,
+                "specials_total": len(data["special"]),
+                "journal_count": len(data.get("journal_notes", {})),
+                "week_key": week_key,
+            }
+            return json_response(self, stats)
+
+        # --- /api/repair --- 数据修复 ---
+        elif path == "/api/repair":
+            fixed = 0
+            # 清理 weekly_plans 中不存在的模板引用
+            valid_ids = {t["id"] for t in data.get("schedule_templates", [])}
+            for wk, wk_data in data.get("weekly_plans", {}).items():
+                for day, ids in wk_data.get("days", {}).items():
+                    before = len(ids)
+                    wk_data["days"][day] = [i for i in ids if i in valid_ids]
+                    fixed += before - len(wk_data["days"][day])
+            # 清理空周
+            empty_weeks = [wk for wk, wk_data in data.get("weekly_plans", {}).items()
+                          if all(len(v) == 0 for v in wk_data.get("days", {}).values())]
+            for wk in empty_weeks:
+                del data["weekly_plans"][wk]
+            # 确保基础字段
+            for key in ["schedule_templates", "weekly_plans", "journal_notes"]:
+                if key not in data:
+                    data[key] = [] if key == "schedule_templates" else {}
+                    fixed += 1
+            save_data(data)
+            return json_response(self, {"ok": True, "fixed": fixed, "empty_weeks_removed": len(empty_weeks)})
+
+        # --- /api/export-csv --- 导出本周计划为 CSV ---
+        elif path == "/api/export-csv":
+            plans = data.get("weekly_plans", {})
+            tpls = {t["id"]: t for t in data.get("schedule_templates", [])}
+            cal = today.isocalendar()
+            week_key = f"{cal[0]}-W{str(cal[1]).zfill(2)}"
+            week_data = plans.get(week_key, {}).get("days", {})
+            lines = ["星期,时间,日程,时长(分钟)"]
+            wd_names = ["周一","周二","周三","周四","周五","周六","周日"]
+            for day_idx in range(7):
+                day_ids = sorted(week_data.get(str(day_idx), []),
+                    key=lambda tid: tpls.get(tid, {}).get("time", "99:99"))
+                for tid in day_ids:
+                    t = tpls.get(tid, {})
+                    lines.append(f"{wd_names[day_idx]},{t.get('time','')},{t.get('title','')},{t.get('duration','')}")
+            csv_content = "\n".join(lines)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8-sig")
+            self.send_header("Content-Disposition", f"attachment; filename=schedule_{week_key}.csv")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(csv_content.encode("utf-8-sig"))
+            return
+
         # --- /api/startup-status --- 查询开机自启状态 ---
         elif path == "/api/startup-status":
             import sys as _sys
@@ -363,8 +454,12 @@ class APIHandler(BaseHTTPRequestHandler):
                 "name": "小日程",
                 "version": "1.0",
                 "author": "a=w²l",
-                "bilibili": "",
-                "douyin": "",
+                "bilibili": "DK-114514l",
+                "bilibili_url": "https://space.bilibili.com/488052940",
+                "douyin": "a=w²l",
+                "douyin_url": "https://www.douyin.com/user/self",
+                "github": "wwuull",
+                "github_url": "https://github.com/wwuull",
             })
 
         # --- /api/tags --- 预设标签列表 ---

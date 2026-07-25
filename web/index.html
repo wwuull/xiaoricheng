@@ -13,7 +13,7 @@
             <button class="tab-btn active" data-view="today">今日</button>
             <button class="tab-btn" data-view="calendar">日历</button>
             <button class="tab-btn" data-view="weekly">周计划</button>
-            <button class="tab-btn" data-view="about">关于</button>
+            <button class="tab-btn" data-view="settings">设置</button>
         </div>
         <span class="topbar-title">小日程</span>
         <button class="btn-help" id="btnHelp" title="使用帮助">?</button>
@@ -168,49 +168,63 @@
                 </div>
             </section>
 
-            <!-- ─────── 关于视图 ─────── -->
-            <section class="view-panel" id="view-about">
-                <div class="about-container">
-                    <div class="about-card">
-                        <!-- App 图标 SVG -->
-                        <div class="about-logo">
-                            <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <!-- 日历背景 -->
-                                <rect x="6" y="10" width="88" height="84" rx="16" fill="#F5F9FC" stroke="#7BB3D9" stroke-width="3"/>
-                                <!-- 日历顶部色条 -->
-                                <rect x="6" y="10" width="88" height="28" rx="16" fill="#7BB3D9"/>
-                                <rect x="6" y="22" width="88" height="16" fill="#7BB3D9"/>
-                                <!-- 装订孔 -->
-                                <circle cx="30" cy="24" r="4" fill="#B8D8F0"/>
-                                <circle cx="70" cy="24" r="4" fill="#B8D8F0"/>
-                                <!-- 勾号 -->
-                                <polyline points="30,62 44,76 72,48" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
+            <!-- ─────── 设置视图 ─────── -->
+            <section class="view-panel" id="view-settings">
+                <div class="settings-container">
+                    <div class="settings-sidebar">
+                        <button class="settings-nav-btn active" data-section="about">关于</button>
+                        <button class="settings-nav-btn" data-section="preferences">偏好</button>
+                        <button class="settings-nav-btn" data-section="data">数据</button>
+                        <button class="settings-nav-btn" data-section="stats">统计</button>
+                        <button class="settings-nav-btn" data-section="shortcuts">快捷键</button>
+                    </div>
+                    <div class="settings-content">
+                        <!-- 关于 -->
+                        <div class="settings-section active" id="sec-about">
+                            <div class="about-logo">
+                                <svg width="80" height="80" viewBox="0 0 100 100"><rect x="6" y="10" width="88" height="84" rx="16" fill="#F5F9FC" stroke="#7BB3D9" stroke-width="3"/><rect x="6" y="10" width="88" height="28" rx="16" fill="#7BB3D9"/><rect x="6" y="22" width="88" height="16" fill="#7BB3D9"/><circle cx="30" cy="24" r="4" fill="#B8D8F0"/><circle cx="70" cy="24" r="4" fill="#B8D8F0"/><polyline points="30,62 44,76 72,48" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <h3>小日程 v1.0</h3>
+                            <p class="settings-desc">轻量级周计划日程管理工具</p>
+                            <div class="settings-author">作者 <strong id="settingsAuthor">a=w²l</strong></div>
+                            <div class="settings-contact" id="settingsContact">
+                                <div class="contact-row"><span>B站</span><a id="contactBilibili" href="#" target="_blank">DK-114514l</a></div>
+                                <div class="contact-row"><span>抖音</span><a id="contactDouyin" href="#" target="_blank">a=w²l</a></div>
+                                <div class="contact-row"><span>GitHub</span><a id="contactGithub" href="#" target="_blank">wwuull</a></div>
+                            </div>
                         </div>
-                        <h2 class="about-app-name">小日程</h2>
-                        <p class="about-version">v1.0</p>
-
-                        <div class="about-author-line">
-                            <span class="author-label">作者</span>
-                            <span class="author-name" id="aboutAuthor">a=w²l</span>
+                        <!-- 偏好 -->
+                        <div class="settings-section" id="sec-preferences">
+                            <h3>偏好设置</h3>
+                            <div class="setting-row"><span>🌙 暗色模式</span><button class="startup-toggle-btn" id="btnDarkMode">关闭</button></div>
+                            <div class="setting-row"><span>🚀 开机自启动</span><button class="startup-toggle-btn" id="btnStartupToggle">—</button></div>
                         </div>
-
-                        <div class="about-startup">
-                            <span>🚀 开机自启动</span>
-                            <button class="startup-toggle-btn" id="btnStartupToggle">—</button>
+                        <!-- 数据 -->
+                        <div class="settings-section" id="sec-data">
+                            <h3>数据管理</h3>
+                            <div class="setting-row"><span>📤 导出数据</span><button class="btn-setting-action" id="btnSettingsExport">导出 JSON</button></div>
+                            <div class="setting-row"><span>📥 导入数据</span><button class="btn-setting-action" id="btnSettingsImport">导入 JSON</button></div>
+                            <div class="setting-row"><span>📊 导出本周 CSV</span><button class="btn-setting-action" id="btnExportCSV">导出 CSV</button></div>
+                            <div class="setting-row"><span>🔧 修复数据</span><button class="btn-setting-action" id="btnRepair">修复</button></div>
+                            <div class="setting-row"><span>💾 自动备份</span><span class="setting-hint" id="backupInfo">—</span></div>
                         </div>
-
-                        <div class="about-contact" id="aboutContact">
-                            <div class="contact-header">📬 联系作者 ▸</div>
-                            <div class="contact-body" style="display:none">
-                                <div class="contact-item">
-                                    <span class="contact-platform">哔哩哔哩</span>
-                                    <span class="contact-value" id="contactBilibili">—</span>
-                                </div>
-                                <div class="contact-item">
-                                    <span class="contact-platform">抖音</span>
-                                    <span class="contact-value" id="contactDouyin">—</span>
-                                </div>
+                        <!-- 统计 -->
+                        <div class="settings-section" id="sec-stats">
+                            <h3>使用统计</h3>
+                            <div class="stats-grid">
+                                <div class="stat-card"><div class="stat-num" id="statTemplates">0</div><div class="stat-label">模板数</div></div>
+                                <div class="stat-card"><div class="stat-num" id="statToday">0</div><div class="stat-label">今日任务</div></div>
+                                <div class="stat-card"><div class="stat-num" id="statSpecials">0</div><div class="stat-label">特殊日程</div></div>
+                                <div class="stat-card"><div class="stat-num" id="statNotes">0</div><div class="stat-label">便签数</div></div>
+                            </div>
+                        </div>
+                        <!-- 快捷键 -->
+                        <div class="settings-section" id="sec-shortcuts">
+                            <h3>快捷键</h3>
+                            <div class="kbd-list">
+                                <div class="kbd-row"><kbd>Ctrl+Shift+X</kbd> 显示/隐藏窗口</div>
+                                <div class="kbd-row"><kbd>Ctrl+N</kbd> 快速添加日程</div>
+                                <div class="kbd-row"><kbd>Ctrl+1-4</kbd> 切换今日/日历/周计划/设置</div>
                             </div>
                         </div>
                     </div>
@@ -331,29 +345,54 @@
     <!-- ─────── 新手指引弹窗 ─────── -->
     <div class="modal onboarding-modal" id="onboardingModal">
         <div class="modal-header">
-            <h3>🎉 欢迎使用日历代办</h3>
+            <h3>🎉 欢迎使用小日程</h3>
             <button class="modal-close" id="onboardingClose">✕</button>
         </div>
         <div class="modal-body">
             <div class="onboarding-step active" data-step="1">
-                <div class="step-num">第 1 步 / 共 4 步</div>
-                <p><strong>📋 查看今日任务</strong></p>
-                <p>在「今日」视图中查看当天所有日程，包括每日重复的常规任务和特定日期的特殊安排。点击顶部标签可筛选分类。</p>
+                <div class="step-num">第 1 步 / 共 6 步</div>
+                <p><strong>📦 这是什么？</strong></p>
+                <p>小日程是一个<strong>周计划拼图</strong>工具。你把要做的事情做成一个个"积木块"，然后拖到一周的某一天就行了。不需要复杂的设置，拖拽即完成。</p>
+                <p>四个页面：<strong>今日</strong>看今天做什么 | <strong>日历</strong>看整月安排 | <strong>周计划</strong>编排一周 | <strong>设置</strong>管理偏好</p>
             </div>
             <div class="onboarding-step" data-step="2">
-                <div class="step-num">第 2 步 / 共 4 步</div>
-                <p><strong>➕ 添加与管理</strong></p>
-                <p>点击右上角「＋ 添加」创建新日程。常规日程可设置重复模式（每天/每周/每月/间隔），拖动卡片可调整排序。</p>
+                <div class="step-num">第 2 步 / 共 6 步</div>
+                <p><strong>🧱 创建日程积木</strong></p>
+                <p>点击右上角 <strong>「＋ 添加」</strong>，填写名称、时间、时长，选一个标签分类。保存后就生成了一个"积木块"，它会自动出现在周计划的模板库里。</p>
+                <p>💡 <strong>小技巧</strong>：常用的事情都做成模板，比如"晨跑 7:00"、"阅读 20:00"，一劳永逸。</p>
             </div>
             <div class="onboarding-step" data-step="3">
-                <div class="step-num">第 3 步 / 共 4 步</div>
-                <p><strong>📅 日历视图</strong></p>
-                <p>切换到「日历」查看整月安排。点击任意日期查看详细信息，蓝色点表示有特殊日程。节假日以红色高亮显示。</p>
+                <div class="step-num">第 3 步 / 共 6 步</div>
+                <p><strong>🧩 拼出一周计划</strong></p>
+                <p>切换到 <strong>「周计划」</strong>，左边是积木库，右边是周一~周日。把积木<strong>拖到某一天</strong>，那天就安排好了。</p>
+                <p>点 <strong>「📋 与上一周相同」</strong> 可以一键复制上周的安排。改完后会问你要不要更新今日。</p>
+                <p>💡 想删掉某天的安排？鼠标移上去会出现 ✕。</p>
             </div>
             <div class="onboarding-step" data-step="4">
-                <div class="step-num">第 4 步 / 共 4 步</div>
-                <p><strong>✅ 完成与反思</strong></p>
-                <p>勾选完成任务后弹出评价窗口，为完成质量打分并记录反思。进度条可拖动标记完成百分比。</p>
+                <div class="step-num">第 4 步 / 共 6 步</div>
+                <p><strong>📋 今天的任务</strong></p>
+                <p>回到 <strong>「今日」</strong>，这里显示今天的所有任务。你可以：</p>
+                <p>⭐ 点星星 → 置顶高亮，重要的事情排前面</p>
+                <p>☑ 点圆圈 → 完成任务，弹出评分反思</p>
+                <p>▬ 拖进度条 → 标记完成百分比</p>
+                <p>▶ <strong>模板库</strong> → 展开后直接拖积木到今日</p>
+                <p>✎ <strong>编辑</strong> → 点右上角，再点卡片就能修改或删除</p>
+            </div>
+            <div class="onboarding-step" data-step="5">
+                <div class="step-num">第 5 步 / 共 6 步</div>
+                <p><strong>📅 日历与便签</strong></p>
+                <p>切换到 <strong>「日历」</strong>查看整月。红色日期 = 节假日，蓝色点 = 有安排。点击某个日期，右侧弹出详情面板。</p>
+                <p>在周计划页面的底部可以写<strong>本周感悟</strong>，每列下方可以写<strong>每日便签</strong>。写下的内容会自动保存，导出数据时会一起带走。</p>
+            </div>
+            <div class="onboarding-step" data-step="6">
+                <div class="step-num">第 6 步 / 共 6 步</div>
+                <p><strong>⚙️ 个性化设置</strong></p>
+                <p>切换到 <strong>「设置」</strong>，你可以：</p>
+                <p>🌙 开启<strong>暗色模式</strong>，晚上用不刺眼</p>
+                <p>🚀 开启<strong>开机自启动</strong>，电脑开机自动弹出</p>
+                <p>📤 定期<strong>导出数据</strong>备份，换电脑也能恢复</p>
+                <p>⌨ 快捷键：<kbd>Ctrl+N</kbd> 快速添加 <kbd>Ctrl+1~4</kbd> 切换页面</p>
+                <p>💡 托盘区有小日程图标，右键可暂停倒计时、加时间。</p>
             </div>
 
             <div class="onboarding-nav">
@@ -363,6 +402,8 @@
                     <span class="step-dot" data-dot="2"></span>
                     <span class="step-dot" data-dot="3"></span>
                     <span class="step-dot" data-dot="4"></span>
+                    <span class="step-dot" data-dot="5"></span>
+                    <span class="step-dot" data-dot="6"></span>
                 </div>
                 <button class="btn-save" id="onboardingNext">下一步</button>
             </div>

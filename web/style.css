@@ -264,7 +264,7 @@ body {
 .task-card.drag-over { border-top: 3px dashed var(--primary-dark); }
 
 /* ---------- 新手指引 ---------- */
-.onboarding-modal { width: 480px; }
+.onboarding-modal { width: 520px; max-width: 95vw; }
 
 .onboarding-step { display: none; }
 .onboarding-step.active { display: block; }
@@ -275,8 +275,14 @@ body {
     margin-bottom: 8px;
 }
 
-.onboarding-step p { margin-bottom: 6px; font-size: 14px; line-height: 1.6; }
+.onboarding-step p { margin-bottom: 8px; font-size: 14px; line-height: 1.8; color: var(--text); }
 .onboarding-step p strong { color: var(--primary-active); }
+.onboarding-step kbd {
+    display: inline-block; padding: 1px 6px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 3px; font-family: Consolas,monospace;
+    font-size: 12px; margin: 0 2px;
+}
 
 .onboarding-nav {
     display: flex;
@@ -1358,3 +1364,50 @@ body {
     .holiday-legend { gap: 8px; font-size: 11px; }
     .cal-day .holiday-label { font-size: 8px; }
 }
+
+/* ============================================================
+   设置页面 + 暗色模式 (v1.1)
+   ============================================================ */
+
+.settings-container { display: flex; height: 100%; }
+.settings-sidebar { width: 140px; background: var(--card); border-right: 1px solid var(--border); padding: 16px 0; display: flex; flex-direction: column; gap: 2px; }
+.settings-nav-btn { padding: 10px 20px; border: none; background: transparent; font-size: 14px; color: var(--text-secondary); cursor: pointer; text-align: left; border-left: 3px solid transparent; transition: all 0.15s; }
+.settings-nav-btn:hover { background: var(--bg); }
+.settings-nav-btn.active { background: var(--primary-light); color: var(--primary-active); border-left-color: var(--primary-active); font-weight: 600; }
+.settings-content { flex: 1; padding: 24px 32px; overflow-y: auto; }
+.settings-section { display: none; }
+.settings-section.active { display: block; }
+.settings-section h3 { font-size: 18px; margin-bottom: 16px; }
+.settings-desc { font-size: 14px; color: var(--text-secondary); margin: 6px 0 12px; }
+.settings-author { font-size: 14px; color: var(--text-secondary); margin-bottom: 14px; }
+.settings-author strong { color: var(--text); }
+
+.contact-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.contact-row span { color: var(--text-secondary); min-width: 40px; }
+.contact-row a { color: var(--primary-active); text-decoration: none; }
+.contact-row a:hover { text-decoration: underline; }
+
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.setting-hint { color: var(--text-secondary); font-size: 12px; }
+.btn-setting-action { padding: 6px 16px; border: 1.5px solid var(--border); background: var(--card); color: var(--text-secondary); font-size: 13px; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+.btn-setting-action:hover { background: var(--primary-light); border-color: var(--primary-dark); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+.stat-card { text-align: center; padding: 20px; background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--primary-active); }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+.kbd-list { display: flex; flex-direction: column; gap: 8px; }
+.kbd-row { font-size: 14px; }
+.kbd-row kbd { display: inline-block; padding: 2px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; font-family: Consolas,monospace; font-size: 12px; margin-right: 8px; }
+
+/* 暗色模式 */
+body.dark { --primary: #3A5A7C; --primary-light: #2A3F56; --primary-dark: #5A9EC9; --primary-active: #7BB3D9; --bg: #1A1D23; --card: #252830; --card-hover: #2D323B; --text: #DDE1E7; --text-secondary: #8B9098; --border: #363A42; --shadow: 0 2px 8px rgba(0,0,0,0.3); --shadow-lg: 0 4px 20px rgba(0,0,0,0.4); --completed: #3A6B4A; --completed-bg: #2A3D30; --danger: #8B3A3A; --danger-hover: #A04A4A; }
+body.dark .cal-day.today { background: #3A5A7C; }
+body.dark .task-card.starred { background: #3D3520; border-color: #F5C518; }
+body.dark .journal-section textarea, body.dark .day-note-input { background: #2D3020; }
+body.dark .settings-nav-btn.active { background: #2A3F56; }
+body.dark .modal-body input, body.dark .modal-body textarea, body.dark .modal-body select { background: #1A1D23; color: #DDE1E7; }
+body.dark .btn-setting-action { background: #252830; }
+body.dark .startup-toggle-btn.on { background: #2A4A32; color: #5DBA6A; }
+body.dark .startup-toggle-btn.off { background: #4A2A2A; }
