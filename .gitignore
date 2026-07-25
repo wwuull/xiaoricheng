@@ -1,0 +1,25 @@
+# PyInstaller
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 用户数据 - 不能上传
+data.json
+backup/
+
+# 系统托盘
+*.lnk
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# 系统文件
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小日程</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ========== 顶部导航栏 ========== -->
+    <nav class="topbar">
+        <div class="topbar-tabs">
+            <button class="tab-btn active" data-view="today">今日</button>
+            <button class="tab-btn" data-view="calendar">日历</button>
+            <button class="tab-btn" data-view="weekly">周计划</button>
+            <button class="tab-btn" data-view="about">关于</button>
+        </div>
+        <span class="topbar-title">小日程</span>
+        <button class="btn-help" id="btnHelp" title="使用帮助">?</button>
+        <button class="btn-io" id="btnExport" title="导出备份">📤 导出</button>
+        <button class="btn-io" id="btnImport" title="导入备份">📥 导入</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none">
+        <button class="btn-edit-mode" id="btnEditMode" title="编辑模式">✎ 编辑</button>
+        <button class="btn-add" id="btnAddTask" title="添加日程">＋ 添加</button>
+    </nav>
+
+    <!-- ========== 启动引导（后端服务未启动时显示） ========== -->
+    <div class="startup-guide" id="startupGuide">
+        <div class="startup-card">
+            <div class="startup-icon">📅</div>
+            <h2>日历代办</h2>
+            <p class="startup-desc">后端服务未启动，请选择以下方式之一运行：</p>
+            <div class="startup-options">
+                <div class="startup-option">
+                    <div class="option-num">1</div>
+                    <div class="option-body">
+                        <strong>运行桌面程序</strong>
+                        <code>python app.py</code>
+                    </div>
+                </div>
+                <div class="startup-option">
+                    <div class="option-num">2</div>
+                    <div class="option-body">
+                        <strong>启动后端 + 浏览器访问</strong>
+                        <code>双击 start_browser.bat</code>
+                    </div>
+                </div>
+                <div class="startup-option">
+                    <div class="option-num">3</div>
+                    <div class="option-body">
+                        <strong>仅启动后端</strong>
+                        <code>python server.py</code>
+                        <small>然后访问 http://127.0.0.1:8765</small>
+                    </div>
+                </div>
+            </div>
+            <button class="startup-retry" id="startupRetry">🔄 重新检测</button>
+            <p class="startup-status" id="startupStatus"></p>
+        </div>
+    </div>
+
+    <!-- ========== 主内容区（后端连接后显示） ========== -->
+    <div class="main-container">
+
+        <!-- 左侧主视图 -->
+        <div class="view-area">
+
+            <!-- ─────── 今日视图 ─────── -->
+            <section class="view-panel active" id="view-today">
+                <div class="today-header">
+                    <h2 id="todayDate">2026年7月25日 周六</h2>
+                    <div class="today-progress-bar">
+                        <div class="today-progress-fill" id="todayProgressFill" style="width:0%"></div>
+                    </div>
+                    <span class="today-progress-text" id="todayProgressText">0%</span>
+                </div>
+
+                <!-- 标签筛选条 -->
+                <div class="tag-filter" id="tagFilter">
+                    <button class="tag-filter-btn active" data-tag="">全部</button>
+                    <!-- 动态渲染 -->
+                </div>
+
+                <!-- 模板横条（折叠） -->
+                <div class="template-strip-toggle" id="templateStripToggle">
+                    <span class="toggle-arrow">▶</span> 模板库（拖到下方添加今日日程）
+                </div>
+                <div class="template-strip" id="templateStrip" style="display:none">
+                    <!-- 动态渲染模板卡片 -->
+                </div>
+
+                <div class="section-label">📋 今日日程</div>
+                <div class="task-list" id="todayTaskList">
+                    <!-- 动态渲染 — 统一的任务列表 -->
+                </div>
+
+                <div class="empty-state" id="todayEmpty">
+                    <p>🎉 今天没有安排，点击右上角「＋ 添加」来创建日程吧</p>
+                </div>
+            </section>
+
+            <!-- ─────── 日历视图 ─────── -->
+            <section class="view-panel" id="view-calendar">
+                <div class="calendar-header">
+                    <button class="cal-nav-btn" id="calPrev">◀</button>
+                    <h2 id="calTitle">2026年 8月</h2>
+                    <button class="cal-nav-btn" id="calNext">▶</button>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="cal-weekday">一</div>
+                    <div class="cal-weekday">二</div>
+                    <div class="cal-weekday">三</div>
+                    <div class="cal-weekday">四</div>
+                    <div class="cal-weekday">五</div>
+                    <div class="cal-weekday">六</div>
+                    <div class="cal-weekday">日</div>
+                    <!-- 动态渲染日期格子 -->
+                </div>
+
+                <div class="holiday-legend" id="holidayLegend">
+                    <span class="legend-item"><span class="legend-dot dot-holiday"></span> 节假日</span>
+                    <span class="legend-item"><span class="legend-dot dot-schedule"></span> 有日程</span>
+                    <span class="legend-item"><span class="legend-dot dot-workday"></span> 调休补班</span>
+                    <span class="legend-item" id="legendHolidayName" style="display:none"></span>
+                </div>
+
+                <div class="section-label">📅 近 7 天快览</div>
+                <div class="week-strip" id="weekStrip">
+                    <!-- 动态渲染 -->
+                </div>
+            </section>
+
+            <!-- ─────── 周计划视图 ─────── -->
+            <section class="view-panel" id="view-weekly">
+                <div class="weekly-header">
+                    <h2 id="weeklyTitle">2026年 第31周</h2>
+                    <div class="weekly-nav">
+                        <button class="cal-nav-btn" id="weeklyPrev">◀</button>
+                        <button class="cal-nav-btn" id="weeklyNext">▶</button>
+                        <button class="btn-copy-week" id="btnCopyLastWeek">📋 与上一周相同</button>
+                    </div>
+                </div>
+
+                <div class="weekly-layout">
+                    <!-- 左侧模板库 -->
+                    <div class="template-panel">
+                        <div class="template-panel-header">
+                            <span>📦 日程模板</span>
+                            <button class="btn-add-tmpl" id="btnAddTemplate" title="添加模板">＋</button>
+                        </div>
+                        <div class="template-list" id="templateList">
+                            <!-- 动态渲染 -->
+                        </div>
+                    </div>
+
+                    <!-- 右侧周网格 -->
+                    <div class="week-grid-container">
+                        <div class="week-grid" id="weekGrid">
+                            <!-- 动态渲染 7 列 -->
+                        </div>
+                        <!-- 周便签 -->
+                        <div class="journal-section">
+                            <label>📝 本周感悟</label>
+                            <textarea id="weeklyNote" rows="3" placeholder="这周的计划和感受..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─────── 关于视图 ─────── -->
+            <section class="view-panel" id="view-about">
+                <div class="about-container">
+                    <div class="about-card">
+                        <!-- App 图标 SVG -->
+                        <div class="about-logo">
+                            <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <!-- 日历背景 -->
+                                <rect x="6" y="10" width="88" height="84" rx="16" fill="#F5F9FC" stroke="#7BB3D9" stroke-width="3"/>
+                                <!-- 日历顶部色条 -->
+                                <rect x="6" y="10" width="88" height="28" rx="16" fill="#7BB3D9"/>
+                                <rect x="6" y="22" width="88" height="16" fill="#7BB3D9"/>
+                                <!-- 装订孔 -->
+                                <circle cx="30" cy="24" r="4" fill="#B8D8F0"/>
+                                <circle cx="70" cy="24" r="4" fill="#B8D8F0"/>
+                                <!-- 勾号 -->
+                                <polyline points="30,62 44,76 72,48" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="about-app-name">小日程</h2>
+                        <p class="about-version">v1.0</p>
+
+                        <div class="about-author-line">
+                            <span class="author-label">作者</span>
+                            <span class="author-name" id="aboutAuthor">a=w²l</span>
+                        </div>
+
+                        <div class="about-startup">
+                            <span>🚀 开机自启动</span>
+                            <button class="startup-toggle-btn" id="btnStartupToggle">—</button>
+                        </div>
+
+                        <div class="about-contact" id="aboutContact">
+                            <div class="contact-header">📬 联系作者 ▸</div>
+                            <div class="contact-body" style="display:none">
+                                <div class="contact-item">
+                                    <span class="contact-platform">哔哩哔哩</span>
+                                    <span class="contact-value" id="contactBilibili">—</span>
+                                </div>
+                                <div class="contact-item">
+                                    <span class="contact-platform">抖音</span>
+                                    <span class="contact-value" id="contactDouyin">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ─────── 右侧详情面板 ─────── -->
+        <aside class="detail-panel" id="detailPanel">
+            <div class="detail-header">
+                <h3 id="detailDate">8月15日 详情</h3>
+                <button class="detail-close" id="detailClose">✕</button>
+            </div>
+            <div class="detail-body" id="detailBody">
+                <!-- 动态渲染 -->
+            </div>
+            <button class="btn-add-detail" id="btnAddDetail">＋ 添加日程</button>
+        </aside>
+    </div>
+
+    <!-- ─────── 遮罩层 ─────── -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ─────── 消息提示 ─────── -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ─────── 添加/编辑日程弹窗 ─────── -->
+    <div class="modal" id="modalForm">
+        <div class="modal-header">
+            <h3 id="modalTitle">添加日程</h3>
+            <button class="modal-close" id="modalClose">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-type-hint">📦 创建日程模板（将自动加入周计划模板库）</div>
+
+            <label>标题</label>
+            <input type="text" id="inputTitle" placeholder="例如：晨跑">
+
+            <label>时间</label>
+            <input type="time" id="inputTime" value="08:00">
+
+            <label>持续时长（分钟）</label>
+            <input type="number" id="inputDuration" value="30" min="5" max="480">
+
+            <label>标签（可选）</label>
+            <select id="inputTag">
+                <option value="">无标签</option>
+            </select>
+
+            <label>备注（可选）</label>
+            <textarea id="inputNotes" rows="2" placeholder="添加备注..."></textarea>
+
+            <input type="hidden" id="inputId">
+            <input type="hidden" id="inputTmplColor" value="#7BB3D9">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" id="modalCancel">取消</button>
+            <button class="btn-save" id="modalSave">保存</button>
+            <button class="btn-delete" id="modalDelete" style="display:none">删除</button>
+        </div>
+    </div>
+
+    <!-- ─────── 完成反思弹窗 ─────── -->
+    <div class="modal" id="modalReflection">
+        <div class="modal-header">
+            <h3>完成评价</h3>
+            <button class="modal-close" id="reflectionClose">✕</button>
+        </div>
+        <div class="modal-body">
+            <label>完成质量（1-5）</label>
+            <div class="quality-stars" id="qualityStars">
+                <span data-v="1">☆</span>
+                <span data-v="2">☆</span>
+                <span data-v="3">☆</span>
+                <span data-v="4">☆</span>
+                <span data-v="5">☆</span>
+            </div>
+
+            <label>反思与优化</label>
+            <textarea id="inputReflection" rows="3" placeholder="有什么可以改进的？"></textarea>
+
+            <input type="hidden" id="reflectionTaskId">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" id="reflectionCancel">取消</button>
+            <button class="btn-save" id="reflectionSave">保存</button>
+        </div>
+    </div>
+
+    <!-- ─────── 模板编辑弹窗 ─────── -->
+    <div class="modal" id="modalTemplate">
+        <div class="modal-header">
+            <h3 id="modalTemplateTitle">编辑模板</h3>
+            <button class="modal-close" id="modalTemplateClose">✕</button>
+        </div>
+        <div class="modal-body">
+            <label>标题</label>
+            <input type="text" id="inputTmplTitle" placeholder="例如：晨跑">
+            <label>时间</label>
+            <input type="time" id="inputTmplTime" value="08:00">
+            <label>持续时长（分钟）</label>
+            <input type="number" id="inputTmplDuration" value="30" min="5" max="480">
+            <label>标签（可选）</label>
+            <select id="inputTmplTag">
+                <option value="">无标签</option>
+            </select>
+            <label>颜色</label>
+            <input type="color" id="inputTmplColor" value="#7BB3D9">
+            <input type="hidden" id="inputTmplId">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" id="modalTemplateCancel">取消</button>
+            <button class="btn-save" id="modalTemplateSave">保存</button>
+            <button class="btn-delete" id="modalTemplateDelete">删除</button>
+        </div>
+    </div>
+
+    <!-- ─────── 新手指引弹窗 ─────── -->
+    <div class="modal onboarding-modal" id="onboardingModal">
+        <div class="modal-header">
+            <h3>🎉 欢迎使用日历代办</h3>
+            <button class="modal-close" id="onboardingClose">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="onboarding-step active" data-step="1">
+                <div class="step-num">第 1 步 / 共 4 步</div>
+                <p><strong>📋 查看今日任务</strong></p>
+                <p>在「今日」视图中查看当天所有日程，包括每日重复的常规任务和特定日期的特殊安排。点击顶部标签可筛选分类。</p>
+            </div>
+            <div class="onboarding-step" data-step="2">
+                <div class="step-num">第 2 步 / 共 4 步</div>
+                <p><strong>➕ 添加与管理</strong></p>
+                <p>点击右上角「＋ 添加」创建新日程。常规日程可设置重复模式（每天/每周/每月/间隔），拖动卡片可调整排序。</p>
+            </div>
+            <div class="onboarding-step" data-step="3">
+                <div class="step-num">第 3 步 / 共 4 步</div>
+                <p><strong>📅 日历视图</strong></p>
+                <p>切换到「日历」查看整月安排。点击任意日期查看详细信息，蓝色点表示有特殊日程。节假日以红色高亮显示。</p>
+            </div>
+            <div class="onboarding-step" data-step="4">
+                <div class="step-num">第 4 步 / 共 4 步</div>
+                <p><strong>✅ 完成与反思</strong></p>
+                <p>勾选完成任务后弹出评价窗口，为完成质量打分并记录反思。进度条可拖动标记完成百分比。</p>
+            </div>
+
+            <div class="onboarding-nav">
+                <button class="btn-cancel" id="onboardingPrev" disabled>上一步</button>
+                <div class="step-dots">
+                    <span class="step-dot active" data-dot="1"></span>
+                    <span class="step-dot" data-dot="2"></span>
+                    <span class="step-dot" data-dot="3"></span>
+                    <span class="step-dot" data-dot="4"></span>
+                </div>
+                <button class="btn-save" id="onboardingNext">下一步</button>
+            </div>
+
+            <div class="onboarding-footer">
+                <label><input type="checkbox" id="onboardingDontShow"> 不再显示</label>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
