@@ -63,9 +63,9 @@ def load_data():
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
     # 向后兼容：确保新字段存在
-    for key in ["schedule_templates", "weekly_plans", "journal_notes"]:
+    for key in ["schedule_templates", "weekly_plans", "journal_notes", "reflections"]:
         if key not in data:
-            data[key] = [] if key == "schedule_templates" else {}
+            data[key] = [] if key in ("schedule_templates", "reflections") else {}
     save_data(data)
     # 自动备份（每天首次启动时）
     _auto_backup()
@@ -392,6 +392,13 @@ class APIHandler(BaseHTTPRequestHandler):
             }
             return json_response(self, stats)
 
+        # --- /api/reflections --- 获取反思记录 ---
+        elif path == "/api/reflections":
+            reflist = data.get("reflections", [])
+            limit = int(params.get("limit", [50])[0])
+            reflist = sorted(reflist, key=lambda r: r.get("date", "") + r.get("time", ""), reverse=True)[:limit]
+            return json_response(self, reflist)
+
         # --- /api/repair --- 数据修复 ---
         elif path == "/api/repair":
             fixed = 0
@@ -550,6 +557,22 @@ class APIHandler(BaseHTTPRequestHandler):
                         capture_output=True, shell=True)
                     ok = os.path.exists(link_path)
                     return json_response(self, {"enabled": ok, "message": "已开启开机自启动" if ok else "设置失败"})
+
+            # --- POST /api/reflections --- 保存反思 ---
+            if path == "/api/reflections":
+                now = datetime.now()
+                entry = {
+                    "id": "rf_" + new_id(),
+                    "task_id": body.get("task_id", ""),
+                    "task_title": body.get("task_title", ""),
+                    "date": body.get("date", date.today().isoformat()),
+                    "time": now.strftime("%H:%M:%S"),
+                    "quality": int(body.get("quality", 3)),
+                    "reflection": body.get("reflection", ""),
+                }
+                data.setdefault("reflections", []).append(entry)
+                save_data(data)
+                return json_response(self, entry, 201)
 
             # --- POST /api/templates --- 新增模板 ---
             if path == "/api/templates":

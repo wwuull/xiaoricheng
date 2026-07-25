@@ -1398,6 +1398,20 @@ body {
 .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
 .kbd-list { display: flex; flex-direction: column; gap: 8px; }
+
+.reflections-list { display: flex; flex-direction: column; gap: 10px; }
+.reflection-card {
+    padding: 14px 16px; background: var(--bg);
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+}
+.reflection-card .rf-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+}
+.reflection-card .rf-task { font-weight: 600; font-size: 14px; }
+.reflection-card .rf-date { font-size: 12px; color: var(--text-secondary); }
+.reflection-card .rf-stars { color: #F5C518; font-size: 14px; margin-bottom: 4px; }
+.reflection-card .rf-text { font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; }
 .kbd-row { font-size: 14px; }
 .kbd-row kbd { display: inline-block; padding: 2px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; font-family: Consolas,monospace; font-size: 12px; margin-right: 8px; }
 

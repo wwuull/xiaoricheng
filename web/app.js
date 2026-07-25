@@ -1089,16 +1089,16 @@ $('#reflectionSave').addEventListener('click', async () => {
     const taskType = $('#reflectionTaskId').dataset.taskType || 'special';
     const reflection = $('#inputReflection').value.trim();
 
-    if (taskType === 'regular') {
-        // 常规日程：仅保存到当天内存（每天重置，不持久化）
+    if (taskType === 'template') {
+        // 模板日程：保存反思到 reflections 存储
         const task = state.todayTasks.find(t => t.id === taskId);
-        if (task) {
-            task.completed = true;
-            task.progress = 100;
-            task.quality = String(state.qualityScore);
-            task.reflection = reflection;
-        }
+        const title = task ? task.title : '';
+        await api.post('/api/reflections', {
+            task_id: taskId, task_title: title,
+            quality: state.qualityScore, reflection: reflection,
+        });
         // UI 更新
+        if (task) { task.completed = true; task.progress = 100; }
         const card = document.querySelector(`.task-card[data-id="${taskId}"]`);
         if (card) {
             card.classList.add('completed');
@@ -1110,10 +1110,8 @@ $('#reflectionSave').addEventListener('click', async () => {
     } else {
         // 特殊日程：持久化到后端
         await api.put(`/api/special/${taskId}`, {
-            completed: true,
-            progress: 100,
-            quality: String(state.qualityScore),
-            reflection: reflection,
+            completed: true, progress: 100,
+            quality: String(state.qualityScore), reflection: reflection,
         });
         loadToday();
     }
@@ -1498,6 +1496,8 @@ async function loadSettings() {
     loadStats();
     // 备份信息
     loadBackupInfo();
+    // 反思记录
+    loadReflections();
 }
 
 // 设置侧边栏切换
@@ -1566,6 +1566,27 @@ async function loadStats() {
 
 // 备份信息
 function loadBackupInfo() { document.getElementById('backupInfo').textContent = '每天首次启动时自动备份（保留7天）'; }
+
+// 反思记录
+async function loadReflections() {
+    const list = document.getElementById('reflectionsList');
+    if (!list) return;
+    try {
+        const data = await api.get('/api/reflections?limit=30');
+        if (!data.length) {
+            list.innerHTML = '<p style="color:var(--text-secondary);font-size:13px">暂无反思记录。完成任务并填写反思后这里就会出现。</p>';
+            return;
+        }
+        list.innerHTML = data.map(r => {
+            const stars = '★'.repeat(r.quality || 3) + '☆'.repeat(5 - (r.quality || 3));
+            return `<div class="reflection-card">
+                <div class="rf-header"><span class="rf-task">${escapeHTML(r.task_title || '未命名')}</span><span class="rf-date">${r.date} ${r.time||''}</span></div>
+                <div class="rf-stars">${stars}</div>
+                <div class="rf-text">${escapeHTML(r.reflection || '(无文字)')}</div>
+            </div>`;
+        }).join('');
+    } catch (e) { list.innerHTML = '<p style="color:var(--text-secondary);font-size:13px">加载失败</p>'; }
+}
 
 // 数据操作按钮
 $('#btnSettingsExport').addEventListener('click', exportData);
